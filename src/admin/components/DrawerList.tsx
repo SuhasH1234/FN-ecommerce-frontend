@@ -21,9 +21,9 @@ const AdminDrawerList = ({ toggleDrawer }: any) => {
     { name: "Dashboard", path: "/admin", icon: <Dashboard /> },
     { name: "Coupons", path: "/admin/coupon", icon: <IntegrationInstructions /> },
     { name: "Add New Coupon", path: "/admin/add-coupon", icon: <Add /> },
-    { name: "Home Page", path: "/admin/home-grid", icon: <Home /> },
-    { name: "Shop By Category", path: "/admin/shop-by-category", icon: <Category /> },
-    { name: "Deals", path: "/admin/deals", icon: <LocalOffer /> },
+    // { name: "Home Page", path: "/admin/home-grid", icon: <Home /> },
+    // { name: "Shop By Category", path: "/admin/shop-by-category", icon: <Category /> },
+    // { name: "Deals", path: "/admin/deals", icon: <LocalOffer /> },
   ];
 
   const menu2 = [

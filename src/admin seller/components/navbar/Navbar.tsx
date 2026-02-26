@@ -26,11 +26,11 @@ const Navbar = ({ DrawerList }: any) => {
         </div>
 
         {/* Center Section */}
-        <div className="absolute left-1/2 transform -translate-x-1/2">
+        {/* <div className="absolute left-1/2 transform -translate-x-1/2">
           <span className="logo cursor-pointer text-lg md:text-2xl text-green-700">
             Admin Panel
           </span>
-        </div>
+        </div> */}
 
       </div>
 
