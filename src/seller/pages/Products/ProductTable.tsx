@@ -1,26 +1,25 @@
-import * as React from 'react';
-import Table from '@mui/material/Table';
-import TableBody from '@mui/material/TableBody';
-import TableCell, { tableCellClasses } from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
-import TableHead from '@mui/material/TableHead';
-import TableRow from '@mui/material/TableRow';
-import Paper from '@mui/material/Paper';
-import { Button, IconButton, styled } from '@mui/material';
-import { useAppDispatch, useAppSelector } from '../../../Redux Toolkit/Store';
-import { fetchSellerProducts, updateProductStock } from '../../../Redux Toolkit/Seller/sellerProductSlice';
-import EditIcon from '@mui/icons-material/Edit';
-import { useNavigate } from 'react-router-dom';
-
-
-
-
-
+import * as React from "react";
+import Table from "@mui/material/Table";
+import TableBody from "@mui/material/TableBody";
+import TableCell, { tableCellClasses } from "@mui/material/TableCell";
+import TableContainer from "@mui/material/TableContainer";
+import TableHead from "@mui/material/TableHead";
+import TableRow from "@mui/material/TableRow";
+import Paper from "@mui/material/Paper";
+import { Button, IconButton, styled } from "@mui/material";
+import { useAppDispatch, useAppSelector } from "../../../Redux Toolkit/Store";
+import {
+  fetchSellerProducts,
+  updateProductStock,
+} from "../../../Redux Toolkit/Seller/sellerProductSlice";
+import EditIcon from "@mui/icons-material/Edit";
+import { useNavigate } from "react-router-dom";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
-    backgroundColor: theme.palette.common.black,
-    color: theme.palette.common.white,
+    backgroundColor: "#111827", // dark gray
+    color: "#ffffff",
+    fontWeight: 600,
   },
   [`&.${tableCellClasses.body}`]: {
     fontSize: 14,
@@ -28,74 +27,123 @@ const StyledTableCell = styled(TableCell)(({ theme }) => ({
 }));
 
 const StyledTableRow = styled(TableRow)(({ theme }) => ({
-  '&:nth-of-type(odd)': {
-    backgroundColor: theme.palette.action.hover,
+  "&:nth-of-type(odd)": {
+    backgroundColor: "#f9fafb",
   },
-  // hide last border
-  '&:last-child td, &:last-child th': {
+  "&:hover": {
+    backgroundColor: "#f3f4f6",
+  },
+  "&:last-child td, &:last-child th": {
     border: 0,
   },
 }));
 
 export default function ProductTable() {
-
-  const { sellerProduct } = useAppSelector(store => store);
+  const { sellerProduct } = useAppSelector((store) => store);
   const dispatch = useAppDispatch();
-  const navigate=useNavigate();
-
-
-
+  const navigate = useNavigate();
 
   React.useEffect(() => {
-    dispatch(fetchSellerProducts(localStorage.getItem("jwt")))
-  }, [])
+    dispatch(fetchSellerProducts(localStorage.getItem("jwt")));
+  }, [dispatch]);
 
-  const handleUpdateStack = (id: number | undefined)=>() => {
-    dispatch(updateProductStock(id))
-  }
+  const handleUpdateStock =
+    (id: number | undefined) => () => {
+      dispatch(updateProductStock(id));
+    };
 
   return (
-    <>
-      <h1 className='pb-5 font-bold text-xl'>Products</h1>
+    <div className="w-full">
 
-      <TableContainer component={Paper}>
-        <Table sx={{ minWidth: 700 }} aria-label="customized table">
-          <TableHead>
-            <TableRow>
-              <StyledTableCell>Images</StyledTableCell>
-              <StyledTableCell align="right">Title</StyledTableCell>
-              <StyledTableCell align="right">MRP</StyledTableCell>
-              <StyledTableCell align="right">Selling Price</StyledTableCell>
-              <StyledTableCell align="right">Color</StyledTableCell>
-              <StyledTableCell align="right">Update Stock</StyledTableCell>
-              <StyledTableCell align="right">Update</StyledTableCell>
-            </TableRow>
-          </TableHead>
-          <TableBody>
-            {sellerProduct.products.map((item) => (
-              <StyledTableRow key={item.id}>
-                <StyledTableCell component="th" scope="row">
-                  <div className='flex gap-1 flex-wrap'>
-                    {item.images.map((image) => <img className='w-20 rounded-md' src={image} alt="" />)}
+      {/* Responsive Wrapper */}
+      <div className="overflow-x-auto rounded-2xl border border-gray-200 shadow-sm bg-white">
 
-                  </div>
-                </StyledTableCell>
-                <StyledTableCell align="right">{item.title}</StyledTableCell>
-                <StyledTableCell align="right"> ₹{item.mrpPrice}.0</StyledTableCell>
-                <StyledTableCell align="right"> ₹{item.sellingPrice}.0</StyledTableCell>
-                <StyledTableCell align="right">{item.color}</StyledTableCell>
-                <StyledTableCell align="right"> <Button onClick={handleUpdateStack(item.id)} size='small'>{item.in_stock?"in_stock":"out_stock"}</Button></StyledTableCell>
-                <StyledTableCell align="right">
-                  <IconButton onClick={(()=>navigate("/seller/update-product/"+item.id))} color='primary' className='bg-primary-color'>
-                    <EditIcon />
-                  </IconButton>
-                </StyledTableCell>
-              </StyledTableRow>
-            ))}
-          </TableBody>
-        </Table>
-      </TableContainer>
-    </>
+        <TableContainer component={Paper} elevation={0}>
+          <Table sx={{ minWidth: 900 }}>
+            <TableHead>
+              <TableRow>
+                <StyledTableCell>Images</StyledTableCell>
+                <StyledTableCell align="right">Title</StyledTableCell>
+                <StyledTableCell align="right">MRP</StyledTableCell>
+                <StyledTableCell align="right">Selling Price</StyledTableCell>
+                <StyledTableCell align="right">Color</StyledTableCell>
+                <StyledTableCell align="right">Stock</StyledTableCell>
+                <StyledTableCell align="right">Update</StyledTableCell>
+              </TableRow>
+            </TableHead>
 
+            <TableBody>
+              {sellerProduct.products?.map((item) => (
+                <StyledTableRow key={item.id}>
+                  {/* Images */}
+                  <StyledTableCell>
+                    <div className="flex gap-2 flex-wrap">
+                      {item.images?.map((image: string, index: number) => (
+                        <img
+                          key={index}
+                          className="w-16 h-16 object-cover rounded-lg border"
+                          src={image}
+                          alt=""
+                        />
+                      ))}
+                    </div>
+                  </StyledTableCell>
+
+                  {/* Title */}
+                  <StyledTableCell align="right" className="font-medium">
+                    {item.title}
+                  </StyledTableCell>
+
+                  {/* Prices */}
+                  <StyledTableCell align="right">
+                    ₹{item.mrpPrice}
+                  </StyledTableCell>
+
+                  <StyledTableCell
+                    align="right"
+                    className="text-green-600 font-semibold"
+                  >
+                    ₹{item.sellingPrice}
+                  </StyledTableCell>
+
+                  {/* Color */}
+                  <StyledTableCell align="right">
+                    {item.color}
+                  </StyledTableCell>
+
+                  {/* Stock Button */}
+                  <StyledTableCell align="right">
+                    <Button
+                      onClick={handleUpdateStock(item.id)}
+                      size="small"
+                      variant="contained"
+                      className={`!rounded-lg !text-xs ${
+                        item.in_stock
+                          ? "!bg-green-600 hover:!bg-green-700"
+                          : "!bg-red-500 hover:!bg-red-600"
+                      }`}
+                    >
+                      {item.in_stock ? "In Stock" : "Out of Stock"}
+                    </Button>
+                  </StyledTableCell>
+
+                  {/* Update Button */}
+                  <StyledTableCell align="right">
+                    <IconButton
+                      onClick={() =>
+                        navigate("/seller/update-product/" + item.id)
+                      }
+                      className="!bg-blue-100 hover:!bg-blue-200 !rounded-lg"
+                    >
+                      <EditIcon className="text-blue-600" />
+                    </IconButton>
+                  </StyledTableCell>
+                </StyledTableRow>
+              ))}
+            </TableBody>
+          </Table>
+        </TableContainer>
+      </div>
+    </div>
   );
 }

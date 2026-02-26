@@ -1,4 +1,8 @@
-import { createSlice, createAsyncThunk, type PayloadAction } from "@reduxjs/toolkit";
+import {
+  createSlice,
+  createAsyncThunk,
+  type PayloadAction,
+} from "@reduxjs/toolkit";
 import axios from "axios";
 import { api } from "../../Config/Api";
 import type { Product } from "../../types/productTypes";
@@ -18,7 +22,7 @@ export const fetchSellerProducts = createAsyncThunk<Product[], any>(
       console.log("error ", error.response);
       return rejectWithValue(error.response.data);
     }
-  }
+  },
 );
 
 export const createProduct = createAsyncThunk<
@@ -37,7 +41,7 @@ export const createProduct = createAsyncThunk<
       console.log("error ", error.response);
       return rejectWithValue(error.response.data);
     }
-  }
+  },
 );
 
 export const updateProduct = createAsyncThunk<
@@ -56,7 +60,7 @@ export const updateProduct = createAsyncThunk<
       console.log("error ", error);
       return rejectWithValue(error.response.data);
     }
-  }
+  },
 );
 
 export const updateProductStock = createAsyncThunk<any, any>(
@@ -68,7 +72,7 @@ export const updateProductStock = createAsyncThunk<any, any>(
         {},
         {
           headers: { Authorization: `Bearer ${localStorage.getItem("jwt")}` },
-        }
+        },
       );
       console.log("product stock updated ", response.data);
       return response.data;
@@ -76,7 +80,7 @@ export const updateProductStock = createAsyncThunk<any, any>(
       console.log("error ", error);
       return rejectWithValue(error.response.data);
     }
-  }
+  },
 );
 
 export const deleteProduct = createAsyncThunk<void, number>(
@@ -87,7 +91,7 @@ export const deleteProduct = createAsyncThunk<void, number>(
     } catch (error: any) {
       return rejectWithValue(error.response.data);
     }
-  }
+  },
 );
 
 interface SellerProductState {
@@ -120,7 +124,7 @@ const sellerProductSlice = createSlice({
         (state, action: PayloadAction<Product[]>) => {
           state.products = action.payload;
           state.loading = false;
-        }
+        },
       )
       .addCase(fetchSellerProducts.rejected, (state, action) => {
         state.loading = false;
@@ -137,7 +141,7 @@ const sellerProductSlice = createSlice({
           state.products.push(action.payload);
           state.loading = false;
           state.productCreated = true;
-        }
+        },
       )
       .addCase(createProduct.rejected, (state, action) => {
         state.loading = false;
@@ -152,13 +156,13 @@ const sellerProductSlice = createSlice({
         updateProduct.fulfilled,
         (state, action: PayloadAction<Product>) => {
           const index = state.products.findIndex(
-            (product) => product.id === action.payload.id
+            (product) => product.id === action.payload.id,
           );
           if (index !== -1) {
             state.products[index] = action.payload;
           }
           state.loading = false;
-        }
+        },
       )
       .addCase(updateProduct.rejected, (state, action) => {
         state.loading = false;
@@ -168,13 +172,13 @@ const sellerProductSlice = createSlice({
         updateProductStock.fulfilled,
         (state, action: PayloadAction<Product>) => {
           const index = state.products.findIndex(
-            (product) => product.id === action.payload.id
+            (product) => product.id === action.payload.id,
           );
           if (index !== -1) {
             state.products[index] = action.payload;
           }
           state.loading = false;
-        }
+        },
       )
       .addCase(deleteProduct.pending, (state) => {
         state.loading = true;
@@ -182,7 +186,7 @@ const sellerProductSlice = createSlice({
       })
       .addCase(deleteProduct.fulfilled, (state, action) => {
         state.products = state.products.filter(
-          (product) => product.id !== action.meta.arg
+          (product) => product.id !== action.meta.arg,
         );
         state.loading = false;
       })

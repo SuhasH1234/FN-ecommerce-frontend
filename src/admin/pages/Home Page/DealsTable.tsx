@@ -1,10 +1,26 @@
-import { Box, IconButton, Modal, Paper, styled, Table, TableBody, TableCell, tableCellClasses, TableContainer, TableHead, TableRow } from '@mui/material'
-import React, { useEffect, useState } from 'react'
-import { useAppDispatch, useAppSelector } from '../../../Redux Toolkit/Store';
-import EditIcon from '@mui/icons-material/Edit';
-import { deleteDeal, getAllDeals } from '../../../Redux Toolkit/Admin/DealSlice';
-import UpdateDealForm from './UpdateDealForm';
-import DeleteIcon from '@mui/icons-material/Delete';
+import {
+  Box,
+  IconButton,
+  Modal,
+  Paper,
+  styled,
+  Table,
+  TableBody,
+  TableCell,
+  tableCellClasses,
+  TableContainer,
+  TableHead,
+  TableRow,
+} from "@mui/material";
+import React, { useEffect, useState } from "react";
+import { useAppDispatch, useAppSelector } from "../../../Redux Toolkit/Store";
+import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
+import {
+  deleteDeal,
+  getAllDeals,
+} from "../../../Redux Toolkit/Admin/DealSlice";
+import UpdateDealForm from "./UpdateDealForm";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
   [`&.${tableCellClasses.head}`]: {
@@ -20,7 +36,6 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
   "&:nth-of-type(odd)": {
     backgroundColor: theme.palette.action.hover,
   },
-  // hide last border
   "&:last-child td, &:last-child th": {
     border: 0,
   },
@@ -33,97 +48,99 @@ const style = {
   transform: "translate(-50%, -50%)",
   width: 400,
   bgcolor: "background.paper",
-
   boxShadow: 24,
   p: 4,
 };
+
 const DealsTable = () => {
-  const { homePage,deal } = useAppSelector(store => store)
-  const [selectedDealId, setSelectedDealId] = useState<number>();
-  const [open, setOpen] = React.useState(false);
-  const dispatch = useAppDispatch()
+  const { deal } = useAppSelector((store) => store);
+  const [selectedDealId, setSelectedDealId] = useState<number | null>(null);
+  const [open, setOpen] = useState(false);
+  const dispatch = useAppDispatch();
 
-
-  const handleOpen = (id: number | undefined) => () => {
+  const handleOpen = (id: number) => () => {
     setSelectedDealId(id);
     setOpen(true);
   };
-  const handleClose = () => setOpen(false);
-  const handleDelete = (id: any) => () => {
-    dispatch(deleteDeal(id))
-  }
+
+  const handleClose = () => {
+    setOpen(false);
+    setSelectedDealId(null);
+  };
+
+  // ✅ FIXED DELETE FUNCTION
+  const handleDelete = (id: number) => async () => {
+    try {
+      await dispatch(deleteDeal(id)).unwrap();
+      dispatch(getAllDeals()); // refresh list after delete
+    } catch (error) {
+      console.error("Delete failed:", error);
+    }
+  };
+
   useEffect(() => {
-    dispatch(getAllDeals())
-  }, [])
+    dispatch(getAllDeals());
+  }, [dispatch]);
+
   return (
     <>
-
       <TableContainer component={Paper}>
-        <Table sx={{ minWidth: 700 }} aria-label="customized table">
+        <Table sx={{ minWidth: 700 }}>
           <TableHead>
             <TableRow>
               <StyledTableCell>No</StyledTableCell>
-              <StyledTableCell>image</StyledTableCell>
-              <StyledTableCell >category</StyledTableCell>
-              <StyledTableCell >Discount</StyledTableCell>
+              <StyledTableCell>Image</StyledTableCell>
+              <StyledTableCell>Category</StyledTableCell>
+              <StyledTableCell>Discount</StyledTableCell>
               <StyledTableCell align="right">Edit</StyledTableCell>
               <StyledTableCell align="right">Delete</StyledTableCell>
             </TableRow>
           </TableHead>
+
           <TableBody>
-            {deal.deals.map(
-              (deal: any, index) => (
-                <StyledTableRow key={deal.id}>
-                  <StyledTableCell component="th" scope="row">
-                    {index + 1}
-                  </StyledTableCell>
-                  <StyledTableCell component="th" scope="row">
-                    <img
-                      className="w-20 rounded-md"
-                      src={deal.category.image}
-                      alt=""
-                    />
-                  </StyledTableCell>
+            {deal.deals?.map((item: any, index: number) => (
+              <StyledTableRow key={item.id}>
+                <StyledTableCell>{index + 1}</StyledTableCell>
 
-                  <StyledTableCell component="th" scope="row">
-                    {deal.category.categoryId}
-                  </StyledTableCell>
-                  <StyledTableCell component="th" scope="row">
-                    {deal.discount}%
-                  </StyledTableCell>
+                <StyledTableCell>
+                  <img
+                    className="w-20 rounded-md"
+                    src={item.category?.image}
+                    alt=""
+                  />
+                </StyledTableCell>
 
-                  <StyledTableCell align="right">
-                    <IconButton onClick={handleOpen(deal.id)}>
-                      <EditIcon className="text-orange-400 cursor-pointer" />
-                    </IconButton>
-                  </StyledTableCell>
-                  <StyledTableCell align="right">
-                    <IconButton onClick={handleDelete(deal.id)}>
-                      
-                      <DeleteIcon className="text-red-600 cursor-pointer" />
-                    </IconButton>
-                  </StyledTableCell>
+                <StyledTableCell>{item.category?.categoryId}</StyledTableCell>
 
-                </StyledTableRow>
-              )
-            )}
+                <StyledTableCell>{item.discount}%</StyledTableCell>
+
+                <StyledTableCell align="right">
+                  <IconButton onClick={handleOpen(item.id)}>
+                    <EditIcon className="text-orange-400" />
+                  </IconButton>
+                </StyledTableCell>
+
+                <StyledTableCell align="right">
+                  <IconButton onClick={handleDelete(item.id)}>
+                    <DeleteIcon className="text-red-600" />
+                  </IconButton>
+                </StyledTableCell>
+              </StyledTableRow>
+            ))}
           </TableBody>
         </Table>
       </TableContainer>
-      {selectedDealId && <Modal
-        open={open}
-        onClose={handleClose}
-        aria-labelledby="modal-modal-title"
-        aria-describedby="modal-modal-description"
-      >
-        <Box sx={style}>
-          <UpdateDealForm id={selectedDealId} />
-        </Box>
-      </Modal>}
 
-
+      {/* Modal */}
+      {selectedDealId !== null && (
+        <Modal open={open} onClose={handleClose}>
+          <Box sx={style}>
+            <UpdateDealForm id={selectedDealId} />
+          </Box>
+        </Modal>
+      )}
     </>
-  )
-}
+  );
+};
 
-export default DealsTable
+export default DealsTable;
