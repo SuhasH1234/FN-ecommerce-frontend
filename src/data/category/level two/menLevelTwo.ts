@@ -1,12 +1,12 @@
 export const menLevelTwo=[
     {
-        "name": "Topwere",
+        "name": "Topwear",
         "categoryId": "men_topwear",
         "parentCategoryId":"men",
         "level":2
     },
     {
-        "name": "Bottomwere",
+        "name": "Bottomwear",
         "categoryId": "men_bottomwear",
         "parentCategoryId":"men",
         "level":2

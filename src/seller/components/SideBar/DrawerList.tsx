@@ -11,6 +11,8 @@ import {
   AccountBox,
   Logout,
 } from "@mui/icons-material";
+import { useAppDispatch } from "../../../Redux Toolkit/Store";
+import { performLogout } from "../../../Redux Toolkit/Customer/AuthSlice";
 
 interface DrawerListProps {
   toggleDrawer?: any;
@@ -19,6 +21,7 @@ interface DrawerListProps {
 const SellerDrawerList = ({ toggleDrawer }: DrawerListProps) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const dispatch = useAppDispatch();
 
   const menu = [
     { name: "Dashboard", path: "/seller", icon: <Dashboard /> },
@@ -45,14 +48,17 @@ const SellerDrawerList = ({ toggleDrawer }: DrawerListProps) => {
       <div
         key={item.name}
         onClick={() => {
-          navigate(item.path);
+          if (item.name === "Logout") {
+            dispatch(performLogout());
+          } else {
+            navigate(item.path);
+          }
           if (toggleDrawer) toggleDrawer(false)();
         }}
         className={`flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer transition-all duration-200
-          ${
-            isActive
-              ? "bg-green-600 text-white shadow-md"
-              : "text-gray-700 hover:bg-green-100"
+          ${isActive
+            ? "bg-green-600 text-white shadow-md"
+            : "text-gray-700 hover:bg-green-100"
           }`}
       >
         <div className={`${isActive ? "text-white" : "text-green-600"}`}>

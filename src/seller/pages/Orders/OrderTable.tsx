@@ -31,18 +31,18 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
 }));
 
 const orderStatus = [
-  { color: '#FFA500', label: 'PENDING' }, 
-  { color: '#F5BCBA', label: 'PLACED' }, 
+  { color: '#FFA500', label: 'PENDING' },
+  { color: '#F5BCBA', label: 'PLACED' },
   { color: '#F5BCBA', label: 'CONFIRMED' },
-  { color: '#1E90FF', label: 'SHIPPED' }, 
-   { color: '#32CD32', label: 'DELIVERED' }, 
-   { color: '#FF0000', label: 'CANCELLED' },
+  { color: '#1E90FF', label: 'SHIPPED' },
+  { color: '#32CD32', label: 'DELIVERED' },
+  { color: '#FF0000', label: 'CANCELLED' },
 
 ];
 const orderStatusColor = {
   PENDING: { color: '#FFA500', label: 'PENDING' }, // Orange
-  CONFIRMED:{ color: '#F5BCBA', label: 'CONFIRMED' },
-  PLACED:{ color: '#F5BCBA', label: 'PLACED' }, 
+  CONFIRMED: { color: '#F5BCBA', label: 'CONFIRMED' },
+  PLACED: { color: '#F5BCBA', label: 'PLACED' },
   SHIPPED: { color: '#1E90FF', label: 'SHIPPED' }, // DodgerBlue
   DELIVERED: { color: '#32CD32', label: 'DELIVERED' }, // LimeGreen
   CANCELLED: { color: '#FF0000', label: 'CANCELLED' } // Red
@@ -119,11 +119,11 @@ export default function OrderTable() {
                     <h1><strong>Mobile:</strong> {item.shippingAddress.mobile}</h1>
                   </div>
                 </StyledTableCell>
-                <StyledTableCell 
-                 sx={{color:orderStatusColor[item.orderStatus].color}} 
-                 align="center"> <Box sx={{borderColor:orderStatusColor[item.orderStatus].color}}  className={`border px-2 py-1 rounded-full text-xs`}>
-                  {item.orderStatus}</Box> 
-                 </StyledTableCell>
+                <StyledTableCell
+                  sx={{ color: orderStatusColor[item.orderStatus].color }}
+                  align="center"> <Box sx={{ borderColor: orderStatusColor[item.orderStatus].color }} className={`border px-2 py-1 rounded-full text-xs`}>
+                    {item.orderStatus}</Box>
+                </StyledTableCell>
                 <StyledTableCell align="right">
                   <Button
                     size='small'
@@ -142,9 +142,9 @@ export default function OrderTable() {
                     }}
                   >
                     {orderStatus.map((status) =>
-                      <MenuItem 
-                      key={status.label} 
-                      onClick={() => handleUpdateOrder(item.id, status.label)}>
+                      <MenuItem
+                        key={status.label}
+                        onClick={() => handleUpdateOrder(item.id, status.label)}>
                         {status.label}</MenuItem>
                     )}
                   </Menu>
@@ -154,6 +154,11 @@ export default function OrderTable() {
           </TableBody>
         </Table>
       </TableContainer>
+      {sellerOrder.orders.length === 0 && (
+        <div className="p-10 text-center text-gray-500 font-medium">
+          no data to show
+        </div>
+      )}
     </>
   );
 }

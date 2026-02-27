@@ -1,30 +1,51 @@
-import { Box, Button, FormControl, FormHelperText, InputLabel, MenuItem, Select, TextField, Typography } from '@mui/material'
-import { useFormik } from 'formik';
-import React from 'react'
-import { useAppDispatch, useAppSelector } from '../../../Redux Toolkit/Store';
-import { createDeal } from '../../../Redux Toolkit/Admin/DealSlice';
+import {
+  Alert,
+  Box,
+  Button,
+  CircularProgress,
+  FormControl,
+  FormHelperText,
+  InputLabel,
+  MenuItem,
+  Select,
+  Snackbar,
+  TextField,
+  Typography,
+} from "@mui/material";
+import { useFormik } from "formik";
+import React, { useEffect, useState } from "react";
+import { useAppDispatch, useAppSelector } from "../../../Redux Toolkit/Store";
+import { createDeal, getAllDeals } from "../../../Redux Toolkit/Admin/DealSlice";
 
 const CreateDealForm = () => {
-  const { homePage } = useAppSelector(store => store);
-  const dispatch = useAppDispatch()
+  const { homePage, deal } = useAppSelector((store) => store);
+  const dispatch = useAppDispatch();
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+
+  // Auto-refresh deals list and show snackbar when deal is created
+  useEffect(() => {
+    if (deal.dealCreated) {
+      setSnackbarOpen(true);
+      dispatch(getAllDeals());
+      formik.resetForm();
+    }
+  }, [deal.dealCreated]);
+
   const formik = useFormik({
     initialValues: {
       discount: 0,
       category: "",
     },
-    // validationSchema: validationSchema,
     onSubmit: (values) => {
-
-      // console.log("Form Data -- :", values);
-      dispatch(createDeal({
-        discount: values.discount, category: {
-          id: values.category
-        }
-      }))
-
+      dispatch(
+        createDeal({
+          discount: values.discount,
+          category: { id: values.category },
+        })
+      );
     },
   });
-  console.log("------ ",homePage.homePageData?.dealCategories)
+
   return (
     <Box
       component="form"
@@ -32,22 +53,22 @@ const CreateDealForm = () => {
       sx={{ maxWidth: 500, margin: "auto", padding: 3 }}
       className="space-y-6"
     >
-      <Typography className='text-center' variant="h4" gutterBottom>
+      <Typography className="text-center" variant="h4" gutterBottom>
         Create Deal
       </Typography>
 
-      {/* Image Field */}
       <TextField
         fullWidth
         id="discount"
         name="discount"
-        label="Discount"
+        label="Discount (%)"
         type="number"
         value={formik.values.discount}
         onChange={formik.handleChange}
         onBlur={formik.handleBlur}
         error={formik.touched.discount && Boolean(formik.errors.discount)}
         helperText={formik.touched.discount && formik.errors.discount}
+        inputProps={{ min: 0, max: 100 }}
       />
 
       <FormControl
@@ -64,8 +85,10 @@ const CreateDealForm = () => {
           onChange={formik.handleChange}
           label="Category"
         >
-          {homePage.homePageData?.dealCategories.map((item) => (
-            <MenuItem value={item.id}>{item.categoryId}</MenuItem>
+          {homePage.homePageData?.dealCategories?.map((item) => (
+            <MenuItem key={item.id} value={item.id}>
+              {item.categoryId}
+            </MenuItem>
           ))}
         </Select>
         {formik.touched.category && formik.errors.category && (
@@ -73,20 +96,37 @@ const CreateDealForm = () => {
         )}
       </FormControl>
 
+      {deal.error && (
+        <Alert severity="error">{deal.error}</Alert>
+      )}
 
-
-      {/* Submit Button */}
       <Button
         color="primary"
         variant="contained"
         fullWidth
         type="submit"
         sx={{ py: ".9rem" }}
+        disabled={deal.loading}
       >
-        Submit
+        {deal.loading ? (
+          <CircularProgress size={24} sx={{ color: "white" }} />
+        ) : (
+          "Submit"
+        )}
       </Button>
-    </Box>
-  )
-}
 
-export default CreateDealForm
+      <Snackbar
+        anchorOrigin={{ vertical: "top", horizontal: "right" }}
+        open={snackbarOpen}
+        autoHideDuration={4000}
+        onClose={() => setSnackbarOpen(false)}
+      >
+        <Alert severity="success" variant="filled" sx={{ width: "100%" }}>
+          Deal created successfully!
+        </Alert>
+      </Snackbar>
+    </Box>
+  );
+};
+
+export default CreateDealForm;

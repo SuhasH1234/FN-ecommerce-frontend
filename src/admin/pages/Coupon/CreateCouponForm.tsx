@@ -1,14 +1,13 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useEffect, useState } from "react";
 import { useFormik } from "formik";
 import * as Yup from "yup";
 import {
   TextField,
-  Button,
-  Box,
   Grid,
-  Alert,
-  Snackbar,
   CircularProgress,
+  Snackbar,
+  Alert,
 } from "@mui/material";
 import { DatePicker } from "@mui/x-date-pickers/DatePicker";
 import { LocalizationProvider } from "@mui/x-date-pickers/LocalizationProvider";
@@ -27,7 +26,7 @@ interface CouponFormValues {
 
 const CouponForm: React.FC = () => {
   const dispatch = useAppDispatch();
-  const { coupone,adminCoupon } = useAppSelector((store) => store);
+  const { adminCoupon } = useAppSelector((store) => store);
   const [snackbarOpen, setOpenSnackbar] = useState(false);
 
   const formik = useFormik<CouponFormValues>({
@@ -41,27 +40,22 @@ const CouponForm: React.FC = () => {
     validationSchema: Yup.object({
       code: Yup.string()
         .required("Coupon code is required")
-        .min(3, "Code should be at least 3 characters")
-        .max(20, "Code should be at most 20 characters"),
+        .min(3)
+        .max(20),
       discountPercentage: Yup.number()
-        .required("Discount percentage is required")
-        .min(1, "Discount should be at least 1%")
-        .max(100, "Discount cannot exceed 100%"),
+        .required()
+        .min(1)
+        .max(100),
       validityStartDate: Yup.date()
         .nullable()
-        .required("Start date is required")
-        .typeError("Invalid date"),
+        .required("Start date is required"),
       validityEndDate: Yup.date()
         .nullable()
         .required("End date is required")
-        .typeError("Invalid date")
-        .min(
-          Yup.ref("validityStartDate"),
-          "End date cannot be before start date"
-        ),
+        .min(Yup.ref("validityStartDate")),
       minimumOrderValue: Yup.number()
-        .required("Minimum order value is required")
-        .min(1, "Minimum order value should be at least 1"),
+        .required()
+        .min(1),
     }),
     onSubmit: (values) => {
       const formattedValues = {
@@ -73,143 +67,155 @@ const CouponForm: React.FC = () => {
           ? values.validityEndDate.toISOString()
           : null,
       };
-      console.log("Form Values:", formattedValues);
+
       dispatch(
         createCoupon({
           coupon: formattedValues,
           jwt: localStorage.getItem("jwt") || "",
         })
       );
-      // Submit form values to the backend
     },
   });
 
-  const handleCloseSnackbar = () => {
-    setOpenSnackbar(false);
-  };
-
   useEffect(() => {
-    if (adminCoupon.couponCreated) {
+    if (adminCoupon.couponCreated || adminCoupon.error) {
       setOpenSnackbar(true);
     }
-  }, [adminCoupon.couponCreated]);
+  }, [adminCoupon.couponCreated, adminCoupon.error]);
 
   return (
-    <div className="max-w-3xl">
-      <LocalizationProvider dateAdapter={AdapterDayjs}>
-        <Box component="form" onSubmit={formik.handleSubmit} sx={{ mt: 3 }}>
-          <Grid container spacing={2}>
-            <Grid item xs={12} sm={6}>
-              <TextField
-                fullWidth
-                id="code"
-                name="code"
-                label="Coupon Code"
-                value={formik.values.code}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={formik.touched.code && Boolean(formik.errors.code)}
-                helperText={formik.touched.code && formik.errors.code}
-                margin="normal"
-              />
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-10 px-4 sm:px-6 lg:px-16">
+      
+      <div className="max-w-4xl mx-auto bg-white rounded-3xl shadow-xl border border-gray-100 p-8">
+
+        {/* HEADER */}
+        <div className="mb-10 text-center">
+          <h2 className="text-3xl font-bold text-gray-800">
+            Create New Coupon
+          </h2>
+          <p className="text-gray-500 mt-2">
+            Set up discount rules and promotional offers
+          </p>
+        </div>
+
+        <LocalizationProvider dateAdapter={AdapterDayjs}>
+          <form onSubmit={formik.handleSubmit} className="space-y-8">
+            <Grid container spacing={4}>
+
+              {/* Coupon Code */}
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  fullWidth
+                  label="Coupon Code"
+                  {...formik.getFieldProps("code")}
+                  error={formik.touched.code && Boolean(formik.errors.code)}
+                  helperText={formik.touched.code && formik.errors.code}
+                />
+              </Grid>
+
+              {/* Discount */}
+              <Grid item xs={12} sm={6}>
+                <TextField
+                  fullWidth
+                  type="number"
+                  label="Discount Percentage"
+                  {...formik.getFieldProps("discountPercentage")}
+                  error={
+                    formik.touched.discountPercentage &&
+                    Boolean(formik.errors.discountPercentage)
+                  }
+                  helperText={
+                    formik.touched.discountPercentage &&
+                    formik.errors.discountPercentage
+                  }
+                />
+              </Grid>
+
+              {/* Start Date */}
+              <Grid item xs={12} sm={6}>
+                <DatePicker
+                  label="Validity Start Date"
+                  value={formik.values.validityStartDate}
+                  onChange={(date) =>
+                    formik.setFieldValue("validityStartDate", date)
+                  }
+                  slotProps={{
+                    textField: {
+                      fullWidth: true,
+                    },
+                  }}
+                />
+              </Grid>
+
+              {/* End Date */}
+              <Grid item xs={12} sm={6}>
+                <DatePicker
+                  label="Validity End Date"
+                  value={formik.values.validityEndDate}
+                  onChange={(date) =>
+                    formik.setFieldValue("validityEndDate", date)
+                  }
+                  slotProps={{
+                    textField: {
+                      fullWidth: true,
+                    },
+                  }}
+                />
+              </Grid>
+
+              {/* Minimum Order */}
+              <Grid item xs={12}>
+                <TextField
+                  fullWidth
+                  type="number"
+                  label="Minimum Order Value"
+                  {...formik.getFieldProps("minimumOrderValue")}
+                  error={
+                    formik.touched.minimumOrderValue &&
+                    Boolean(formik.errors.minimumOrderValue)
+                  }
+                  helperText={
+                    formik.touched.minimumOrderValue &&
+                    formik.errors.minimumOrderValue
+                  }
+                />
+              </Grid>
+
+              {/* Submit */}
+              <Grid item xs={12}>
+                <button
+                  type="submit"
+                  disabled={adminCoupon.loading}
+                  className="w-full py-2 px-5 rounded-2xl bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold text-lg shadow-lg transition disabled:opacity-60"
+                >
+                  {adminCoupon.loading ? (
+                    <CircularProgress size={24} className="text-white" />
+                  ) : (
+                    "Create Coupon"
+                  )}
+                </button>
+              </Grid>
+
             </Grid>
-            <Grid item xs={12} sm={6}>
-              <TextField
-                fullWidth
-                id="discountPercentage"
-                name="discountPercentage"
-                label="Discount Percentage"
-                type="number"
-                value={formik.values.discountPercentage}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={
-                  formik.touched.discountPercentage &&
-                  Boolean(formik.errors.discountPercentage)
-                }
-                helperText={
-                  formik.touched.discountPercentage &&
-                  formik.errors.discountPercentage
-                }
-                margin="normal"
-              />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <DatePicker
-                sx={{ width: "100%" }}
-                label="Validity Start Date"
-                value={formik.values.validityStartDate}
-                onChange={(date) =>
-                  formik.setFieldValue("validityStartDate", date)
-                }
-              />
-            </Grid>
-            <Grid item xs={12} sm={6}>
-              <DatePicker
-                sx={{ width: "100%" }}
-                label="Validity End Date"
-                value={formik.values.validityEndDate}
-                onChange={(date) =>
-                  formik.setFieldValue("validityEndDate", date)
-                }
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <TextField
-                fullWidth
-                id="minimumOrderValue"
-                name="minimumOrderValue"
-                label="Minimum Order Value"
-                type="number"
-                value={formik.values.minimumOrderValue}
-                onChange={formik.handleChange}
-                onBlur={formik.handleBlur}
-                error={
-                  formik.touched.minimumOrderValue &&
-                  Boolean(formik.errors.minimumOrderValue)
-                }
-                helperText={
-                  formik.touched.minimumOrderValue &&
-                  formik.errors.minimumOrderValue
-                }
-                margin="normal"
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <Button
-                color="primary"
-                variant="contained"
-                type="submit"
-                sx={{ mt: 2 }}
-                fullWidth
-                disabled={adminCoupon.loading}
-              >
-                {adminCoupon.loading ? (
-                  <CircularProgress
-                    size="small"
-                    sx={{ width: "27px", height: "27px" }}
-                  />
-                ) : (
-                  "create coupon"
-                )}
-              </Button>
-            </Grid>
-          </Grid>
-        </Box>
-      </LocalizationProvider>
+          </form>
+        </LocalizationProvider>
+      </div>
+
+      {/* SNACKBAR */}
       <Snackbar
         anchorOrigin={{ vertical: "top", horizontal: "right" }}
         open={snackbarOpen}
-        autoHideDuration={6000}
-        onClose={handleCloseSnackbar}
+        autoHideDuration={4000}
+        onClose={() => setOpenSnackbar(false)}
       >
         <Alert
-          onClose={handleCloseSnackbar}
+          onClose={() => setOpenSnackbar(false)}
           severity={adminCoupon.error ? "error" : "success"}
           variant="filled"
-          sx={{ width: "100%" }}
         >
-          {adminCoupon.error ? adminCoupon.error : "Coupon created successfully"}
+          {adminCoupon.error
+            ? adminCoupon.error
+            : "Coupon created successfully"}
         </Alert>
       </Snackbar>
     </div>

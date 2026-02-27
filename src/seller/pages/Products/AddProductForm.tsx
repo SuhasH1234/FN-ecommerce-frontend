@@ -1,14 +1,11 @@
 import React, { useEffect, useState } from "react";
 import { useFormik } from "formik";
-import * as Yup from "yup";
 import {
   TextField,
-  Button,
   MenuItem,
   Select,
   InputLabel,
   FormControl,
-  FormHelperText,
   Grid,
   CircularProgress,
   IconButton,
@@ -49,35 +46,10 @@ const categoryThree: { [key: string]: any[] } = {
   electronics: electronicsLevelThree,
 };
 
-const validationSchema = Yup.object({
-  title: Yup.string()
-    .min(5, "Title should be at least 5 characters long")
-    .required("Title is required"),
-  description: Yup.string()
-    .min(10, "Description should be at least 10 characters long")
-    .required("Description is required"),
-  price: Yup.number()
-    .positive("Price should be greater than zero")
-    .required("Price is required"),
-  discountedPrice: Yup.number()
-    .positive("Discounted Price should be greater than zero")
-    .required("Discounted Price is required"),
-  discountPercent: Yup.number()
-    .positive("Discount Percent should be greater than zero")
-    .required("Discount Percent is required"),
-  quantity: Yup.number()
-    .positive("Quantity should be greater than zero")
-    .required("Quantity is required"),
-  color: Yup.string().required("Color is required"),
-  category: Yup.string().required("Category is required"),
-  sizes: Yup.string().required("Sizes are required"),
-});
-
 const ProductForm = () => {
   const [uploadImage, setUploadingImage] = useState(false);
   const dispatch = useAppDispatch();
-  const { sellers, sellerProduct } = useAppSelector((store) => store);
-
+  const { sellerProduct } = useAppSelector((store) => store);
   const [snackbarOpen, setOpenSnackbar] = useState(false);
 
   const formik = useFormik({
@@ -94,12 +66,10 @@ const ProductForm = () => {
       category3: "",
       sizes: "",
     },
-    // validationSchema: validationSchema,
     onSubmit: (values) => {
       dispatch(
-        createProduct({ request: values, jwt: localStorage.getItem("jwt") }),
+        createProduct({ request: values, jwt: localStorage.getItem("jwt") })
       );
-      console.log(values);
     },
   });
 
@@ -107,7 +77,6 @@ const ProductForm = () => {
     const file = event.target.files[0];
     setUploadingImage(true);
     const image = await uploadToCloudinary(file);
-    // const image = URL.createObjectURL(file);
     formik.setFieldValue("images", [...formik.values.images, image]);
     setUploadingImage(false);
   };
@@ -119,77 +88,83 @@ const ProductForm = () => {
   };
 
   const childCategory = (category: any, parentCategoryId: any) => {
-    return category.filter((child: any) => {
-      // console.log("Category", parentCategoryId, child)
-      return child.parentCategoryId == parentCategoryId;
-    });
-  };
-
-  const handleCloseSnackbar = () => {
-    setOpenSnackbar(false);
+    return category.filter(
+      (child: any) => child.parentCategoryId == parentCategoryId
+    );
   };
 
   useEffect(() => {
-    if (sellerProduct.productCreated || sellerProduct.error) {
+    if (sellerProduct.productCreated) {
+      setOpenSnackbar(true);
+      formik.resetForm();
+    } else if (sellerProduct.error) {
       setOpenSnackbar(true);
     }
   }, [sellerProduct.productCreated, sellerProduct.error]);
 
   return (
-    <div className="w-full min-h-screen bg-gray-50 p-4 sm:p-6 lg:p-8">
-      <div className="max-w-6xl mx-auto bg-white rounded-2xl shadow-sm border border-gray-200 p-6 sm:p-8">
-        {/* Header */}
-        <div className="mb-8">
-          <h2 className="text-2xl sm:text-3xl font-bold text-gray-800">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 py-10 px-4 sm:px-6 lg:px-16">
+      <div className="max-w-6xl mx-auto bg-white rounded-3xl shadow-xl border border-gray-100 p-8">
+
+        {/* HEADER */}
+        <div className="mb-10 text-center">
+          <h2 className="text-3xl font-bold text-gray-800">
             Add New Product
           </h2>
-          <p className="text-gray-500 text-sm mt-1">
-            Fill in the details carefully before publishing
+          <p className="text-gray-500 mt-2">
+            Create and publish your product in just a few steps
           </p>
         </div>
 
-        <form onSubmit={formik.handleSubmit} className="space-y-6">
-          <Grid container spacing={3}>
+        <form onSubmit={formik.handleSubmit} className="space-y-10">
+          <Grid container spacing={4}>
+
             {/* IMAGE SECTION */}
             <Grid item xs={12}>
-              <div className="flex flex-wrap gap-4 items-center">
-                <input
-                  type="file"
-                  accept="image/*"
-                  id="fileInput"
-                  hidden
-                  onChange={handleImageChange}
-                />
+              <div className="bg-gray-50 border border-dashed border-gray-300 rounded-2xl p-6">
+                <p className="text-sm font-semibold text-gray-600 mb-4">
+                  Product Images
+                </p>
 
-                <label
-                  htmlFor="fileInput"
-                  className="relative w-28 h-28 border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center cursor-pointer hover:border-green-500 transition"
-                >
-                  <AddPhotoAlternateIcon className="text-gray-500" />
-                  {uploadImage && (
-                    <div className="absolute inset-0 flex items-center justify-center bg-white/70 rounded-xl">
-                      <CircularProgress size={30} />
-                    </div>
-                  )}
-                </label>
+                <div className="flex flex-wrap gap-4 items-center">
 
-                <div className="flex flex-wrap gap-3">
-                  {formik.values.images.map((image, index) => (
-                    <div key={index} className="relative">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    id="fileInput"
+                    hidden
+                    onChange={handleImageChange}
+                  />
+
+                  <label
+                    htmlFor="fileInput"
+                    className="relative w-32 h-32 border-2 border-dashed border-gray-400 rounded-xl flex items-center justify-center cursor-pointer hover:border-green-500 transition bg-white"
+                  >
+                    <AddPhotoAlternateIcon className="text-gray-500 text-3xl" />
+                    {uploadImage && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-white/80 rounded-xl">
+                        <CircularProgress size={28} />
+                      </div>
+                    )}
+                  </label>
+
+                  {formik.values.images.map((image: any, index: number) => (
+                    <div key={index} className="relative group">
                       <img
-                        className="w-28 h-28 object-cover rounded-xl border"
+                        className="w-32 h-32 object-cover rounded-xl border shadow-sm"
                         src={image}
                         alt=""
                       />
                       <IconButton
                         size="small"
                         onClick={() => handleRemoveImage(index)}
-                        className="!absolute !top-1 !right-1 !bg-red-500 hover:!bg-red-600"
+                        className="!absolute !top-2 !right-2 !bg-red-500 hover:!bg-red-600"
                       >
                         <CloseIcon className="!text-white !text-sm" />
                       </IconButton>
                     </div>
                   ))}
+
                 </div>
               </div>
             </Grid>
@@ -198,7 +173,7 @@ const ProductForm = () => {
             <Grid item xs={12}>
               <TextField
                 fullWidth
-                label="Title"
+                label="Product Title"
                 {...formik.getFieldProps("title")}
               />
             </Grid>
@@ -209,12 +184,12 @@ const ProductForm = () => {
                 multiline
                 rows={4}
                 fullWidth
-                label="Description"
+                label="Product Description"
                 {...formik.getFieldProps("description")}
               />
             </Grid>
 
-            {/* PRICING */}
+            {/* PRICING SECTION */}
             <Grid item xs={12} sm={6} lg={3}>
               <TextField
                 fullWidth
@@ -237,7 +212,7 @@ const ProductForm = () => {
               <TextField
                 fullWidth
                 type="number"
-                label="Quantity"
+                label="Stock Quantity"
                 {...formik.getFieldProps("quantity")}
               />
             </Grid>
@@ -262,14 +237,11 @@ const ProductForm = () => {
               </FormControl>
             </Grid>
 
-            {/* CATEGORIES */}
+            {/* CATEGORY SECTION */}
             <Grid item xs={12} sm={6} lg={4}>
               <FormControl fullWidth>
                 <InputLabel>Main Category</InputLabel>
-                <Select
-                  {...formik.getFieldProps("category")}
-                  label="Main Category"
-                >
+                <Select {...formik.getFieldProps("category")}>
                   {mainCategory.map((item) => (
                     <MenuItem key={item.categoryId} value={item.categoryId}>
                       {item.name}
@@ -282,10 +254,7 @@ const ProductForm = () => {
             <Grid item xs={12} sm={6} lg={4}>
               <FormControl fullWidth>
                 <InputLabel>Second Category</InputLabel>
-                <Select
-                  {...formik.getFieldProps("category2")}
-                  label="Second Category"
-                >
+                <Select {...formik.getFieldProps("category2")}>
                   {formik.values.category &&
                     categoryTwo[formik.values.category]?.map((item) => (
                       <MenuItem key={item.categoryId} value={item.categoryId}>
@@ -299,19 +268,32 @@ const ProductForm = () => {
             <Grid item xs={12} sm={6} lg={4}>
               <FormControl fullWidth>
                 <InputLabel>Third Category</InputLabel>
-                <Select
-                  {...formik.getFieldProps("category3")}
-                  label="Third Category"
-                >
+                <Select {...formik.getFieldProps("category3")}>
                   {formik.values.category2 &&
                     childCategory(
                       categoryThree[formik.values.category],
-                      formik.values.category2,
-                    )?.map((item) => (
+                      formik.values.category2
+                    )?.map((item: any) => (
                       <MenuItem key={item.categoryId} value={item.categoryId}>
                         {item.name}
                       </MenuItem>
                     ))}
+                </Select>
+              </FormControl>
+            </Grid>
+
+            {/* SIZE SECTION */}
+            <Grid item xs={12} sm={6}>
+              <FormControl fullWidth>
+                <InputLabel>Size</InputLabel>
+                <Select {...formik.getFieldProps("sizes")} label="Size">
+                  <MenuItem value="FREE SIZE">FREE SIZE</MenuItem>
+                  <MenuItem value="S">S</MenuItem>
+                  <MenuItem value="M">M</MenuItem>
+                  <MenuItem value="L">L</MenuItem>
+                  <MenuItem value="XL">XL</MenuItem>
+                  <MenuItem value="XXL">XXL</MenuItem>
+                  <MenuItem value="XXXL">XXXL</MenuItem>
                 </Select>
               </FormControl>
             </Grid>
@@ -321,28 +303,29 @@ const ProductForm = () => {
               <button
                 type="submit"
                 disabled={sellerProduct.loading}
-                className="w-full py-3 rounded-xl bg-green-600 hover:bg-green-700 text-white font-semibold transition disabled:opacity-70"
+                className="w-full py-2 px-5 rounded-2xl bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-700 hover:to-emerald-700 text-white font-semibold text-lg shadow-lg transition disabled:opacity-60"
               >
                 {sellerProduct.loading ? (
                   <CircularProgress size={24} className="text-white" />
                 ) : (
-                  "Add Product"
+                  "Publish Product"
                 )}
               </button>
             </Grid>
+
           </Grid>
         </form>
       </div>
 
-      {/* Snackbar */}
+      {/* SNACKBAR */}
       <Snackbar
         anchorOrigin={{ vertical: "top", horizontal: "right" }}
         open={snackbarOpen}
-        autoHideDuration={6000}
-        onClose={handleCloseSnackbar}
+        autoHideDuration={4000}
+        onClose={() => setOpenSnackbar(false)}
       >
         <Alert
-          onClose={handleCloseSnackbar}
+          onClose={() => setOpenSnackbar(false)}
           severity={sellerProduct.error ? "error" : "success"}
           variant="filled"
         >

@@ -24,7 +24,7 @@ const initialState: SellerState = {
   error: null,
   profile: null,
   report: null,
-  profileUpdated:false,
+  profileUpdated: false,
 };
 
 // Define the base URL for the API
@@ -101,11 +101,12 @@ export const fetchSellers = createAsyncThunk<Seller[], string>(
 
 export const fetchSellerReport = createAsyncThunk<
   SellerReport,
-  string, // JWT token type
+  { jwt: string; type?: string },
   { rejectValue: string }
->("sellers/fetchSellerReport", async (jwt: string, { rejectWithValue }) => {
+>("sellers/fetchSellerReport", async ({ jwt, type }, { rejectWithValue }) => {
   try {
     const response = await api.get<SellerReport>(`${API_URL}/report`, {
+      params: { type },
       headers: {
         Authorization: `Bearer ${jwt}`,
       },
@@ -151,16 +152,16 @@ export const fetchSellerById = createAsyncThunk<Seller, number>(
 );
 
 export const updateSeller = createAsyncThunk<
-  Seller, any 
+  Seller, any
 >(
   "sellers/updateSeller",
   async (
-      seller : any,
+    seller: any,
     { rejectWithValue }
   ) => {
-    console.log("seller update request ",seller)
+    console.log("seller update request ", seller)
     try {
-      const response = await api.patch(`${API_URL}`, seller,{
+      const response = await api.patch(`${API_URL}`, seller, {
         headers: {
           Authorization: `Bearer ${localStorage.getItem("jwt")}`,
         },
@@ -277,14 +278,14 @@ const sellerSlice = createSlice({
       .addCase(fetchSellerProfile.pending, (state) => {
         state.loading = true;
         state.error = null;
-        state.profileUpdated=false;
+        state.profileUpdated = false;
       })
       .addCase(
         fetchSellerProfile.fulfilled,
         (state, action: PayloadAction<Seller>) => {
           state.profile = action.payload;
           state.loading = false;
-         
+
         }
       )
       .addCase(fetchSellerProfile.rejected, (state, action) => {
@@ -326,7 +327,7 @@ const sellerSlice = createSlice({
       .addCase(updateSeller.pending, (state) => {
         state.loading = true;
         state.error = null;
-        state.profileUpdated=false;
+        state.profileUpdated = false;
       })
       .addCase(
         updateSeller.fulfilled,
@@ -337,9 +338,9 @@ const sellerSlice = createSlice({
           if (index !== -1) {
             state.sellers[index] = action.payload;
           }
-          state.profile=action.payload
+          state.profile = action.payload
           state.loading = false;
-          state.profileUpdated=true;
+          state.profileUpdated = true;
         }
       )
       .addCase(updateSeller.rejected, (state, action) => {

@@ -87,7 +87,9 @@ export const deleteProduct = createAsyncThunk<void, number>(
   "sellerProduct/deleteProduct",
   async (productId, { rejectWithValue }) => {
     try {
-      await api.delete(`${API_URL}/${productId}`);
+      await api.delete(`${API_URL}/${productId}`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem("jwt")}` },
+      });
     } catch (error: any) {
       return rejectWithValue(error.response.data);
     }

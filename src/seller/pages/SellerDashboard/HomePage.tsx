@@ -14,52 +14,66 @@ import {
 
 const Chart = [
   { name: "Today", value: "today" },
-  { name: "Last 7 days", value: "daily" },
-  { name: "Last 12 Month", value: "monthly" },
+  { name: "Last 7 days", value: "7days" },
+  { name: "Last 30 days", value: "30days" },
+  { name: "Last 3 months", value: "3months" },
+  { name: "Last 6 months", value: "6months" },
+  { name: "Last 12 Month", value: "12months" },
 ];
 
 const HomePage = () => {
   const { sellers } = useAppSelector((store) => store);
   const dispatch = useAppDispatch();
-  const [chartType, setChartType] = React.useState(Chart[0].value);
+  const [chartType, setChartType] = React.useState(Chart[1].value); // Default to 7 days for better visualization
 
   useEffect(() => {
-    dispatch(fetchSellerReport(localStorage.getItem("jwt") || ""));
-  }, []);
+    dispatch(fetchSellerReport({
+      jwt: localStorage.getItem("jwt") || "",
+      type: chartType
+    }));
+  }, [chartType]);
 
   const handleChange = (event: SelectChangeEvent) => {
     setChartType(event.target.value as string);
   };
   return (
     <div className="space-y-5">
-      <section className="grid grid-cols-4 gap-5">
-        <div className="col-span-4 md:col-span-2 lg:col-span-1">
+      <section className="grid grid-cols-5 gap-5">
+        <div className="col-span-5 md:col-span-2 lg:col-span-1">
           <ReportCard
             icon={<AccountBalanceIcon />}
-            value={"$" + "" + sellers.report?.totalEarnings}
+            value={"₹" + (sellers.report?.totalEarnings?.toLocaleString('en-IN') || "0")}
             title={"Total Earnings"}
           />
         </div>
-        <div className="col-span-4 md:col-span-2 lg:col-span-1">
+        <div className="col-span-5 md:col-span-2 lg:col-span-1">
           <ReportCard
             icon={<AccountBalanceIcon />}
-            value={sellers.report?.totalSales}
+            value={"₹" + (sellers.report?.totalSales?.toLocaleString('en-IN') || "0")}
             title={"Total Sales"}
           />
         </div>
-        <div className="col-span-4 md:col-span-2 lg:col-span-1">
+        <div className="col-span-5 md:col-span-2 lg:col-span-1">
           <ReportCard
             icon={<AccountBalanceIcon />}
-            value={sellers.report?.totalRefunds}
+            value={sellers.report?.totalRefunds || 0}
             title={"Total Refund"}
           />
         </div>
 
-        <div className="col-span-4 md:col-span-2 lg:col-span-1">
+        <div className="col-span-5 md:col-span-2 lg:col-span-1">
           <ReportCard
             icon={<AccountBalanceIcon />}
-            value={sellers.report?.canceledOrders}
+            value={sellers.report?.canceledOrders || 0}
             title={"Cancel Orders"}
+          />
+        </div>
+
+        <div className="col-span-5 md:col-span-2 lg:col-span-1">
+          <ReportCard
+            icon={<AccountBalanceIcon />}
+            value={sellers.report?.totalOrders || 0}
+            title={"Total Orders"}
           />
         </div>
       </section>
@@ -67,11 +81,11 @@ const HomePage = () => {
       <div className="h-[500px] space-y-10 p-5 lg:p-10 bg-slate-800 rounded-md">
         {/* <h1 className="text-lg font-bold text-white ">Total Revanue</h1> */}
         <div className="w-40" >
-          <FormControl sx={{color:'white'}} fullWidth>
-            <InputLabel sx={{color:'white'}} id="demo-simple-select-label">Chart Type</InputLabel>
+          <FormControl sx={{ color: 'white' }} fullWidth>
+            <InputLabel sx={{ color: 'white' }} id="demo-simple-select-label">Chart Type</InputLabel>
             <Select
-            sx={{
-                color: 'white', 
+              sx={{
+                color: 'white',
                 '.MuiOutlinedInput-notchedOutline': {
                   borderColor: 'white',
                 },

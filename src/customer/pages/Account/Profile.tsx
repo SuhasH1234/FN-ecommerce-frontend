@@ -12,7 +12,7 @@ import Addresses from "./Adresses";
 const menu = [
   { name: "Orders", path: "/account/orders" },
   { name: "Profile", path: "/account/profile" },
-  { name: "Saved Cards", path: "/account/saved-card" },
+  // { name: "Saved Cards", path: "/account/saved-card" },
   { name: "Addresses", path: "/account/addresses" },
   { name: "Logout", path: "/" },
 ];

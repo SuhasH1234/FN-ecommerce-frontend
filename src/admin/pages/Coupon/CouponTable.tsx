@@ -6,7 +6,7 @@ import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import Paper from '@mui/material/Paper';
-import { Button, IconButton, Menu, MenuItem, Select, styled } from '@mui/material';
+import { Button, FormControl, IconButton, InputLabel, Menu, MenuItem, Select, styled } from '@mui/material';
 import { useAppDispatch, useAppSelector } from '../../../Redux Toolkit/Store';
 import type { Coupon } from '../../../types/couponTypes';
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline';
@@ -32,38 +32,46 @@ const StyledTableRow = styled(TableRow)(({ theme }) => ({
     },
 }));
 
-const accountStatuses = [
-    { status: 'ACTIVE', title: 'Active', description: 'Account is active and in good standing' },
-    { status: 'PENDING_VERIFICATION', title: 'Pending Verification', description: 'Account is created but not yet verified' },
-    { status: 'SUSPENDED', title: 'Suspended', description: 'Account is temporarily suspended, possibly due to violations' },
-    { status: 'DEACTIVATED', title: 'Deactivated', description: 'Account is deactivated, user may have chosen to deactivate it' },
-    { status: 'BANNED', title: 'Banned', description: 'Account is permanently banned due to severe violations' },
-    { status: 'CLOSED', title: 'Closed', description: 'Account is permanently closed, possibly at user request' }
+const couponStatuses = [
+    { status: 'ALL', title: 'All Coupons' },
+    { status: 'ACTIVE', title: 'Active' },
+    { status: 'DEACTIVATED', title: 'Deactivated' }
 ];
 
 export default function CouponTable() {
-    const [page, setPage] = React.useState(0);
-    const [status, setStatus] = React.useState(accountStatuses[0].status)
-    const { sellers, adminCoupon } = useAppSelector(store => store)
+    const [filterStatus, setFilterStatus] = React.useState('ALL');
+    const { adminCoupon } = useAppSelector(store => store);
     const dispatch = useAppDispatch();
 
-    const handleDeleteCoupon = (id:number) => {
-        dispatch(deleteCoupon({ id, jwt: localStorage.getItem("jwt") || "" }))
+    const handleDeleteCoupon = (id: number) => {
+        dispatch(deleteCoupon({ id, jwt: localStorage.getItem("jwt") || "" }));
     }
+
+    const filteredCoupons = adminCoupon.coupons?.filter(coupon => {
+        if (filterStatus === 'ALL') return true;
+        if (filterStatus === 'ACTIVE') return coupon.active;
+        if (filterStatus === 'DEACTIVATED') return !coupon.active;
+        return true;
+    });
 
     return (
         <>
-            {/* <div className='pb-5 w-60'>
-                <Select
-                    id="demo-simple-select"
-                    value={status}
-                    color='primary'
-                    className='text-primary-color'
-                >
-                    {accountStatuses.map((status) =>
-                        <MenuItem value={status.status}>{status.title}</MenuItem>)}
-                </Select>
-            </div> */}
+            <div className='pb-5 w-60'>
+                <FormControl fullWidth size="small">
+                    <InputLabel id="status-filter-label">Filter Status</InputLabel>
+                    <Select
+                        labelId="status-filter-label"
+                        id="status-filter"
+                        value={filterStatus}
+                        label="Filter Status"
+                        onChange={(e) => setFilterStatus(e.target.value)}
+                    >
+                        {couponStatuses.map((status) => (
+                            <MenuItem key={status.status} value={status.status}>{status.title}</MenuItem>
+                        ))}
+                    </Select>
+                </FormControl>
+            </div>
 
             <TableContainer component={Paper}>
                 <Table sx={{ minWidth: 700 }} aria-label="customized table">
@@ -79,16 +87,20 @@ export default function CouponTable() {
                         </TableRow>
                     </TableHead>
                     <TableBody>
-                        {adminCoupon.coupons?.map((coupon: Coupon) => (
+                        {filteredCoupons?.map((coupon: Coupon) => (
                             <StyledTableRow key={coupon.id}>
-                                <StyledTableCell component="th" scope="row">
+                                <StyledTableCell component="th" scope="row" className="font-bold">
                                     {coupon.code}
                                 </StyledTableCell>
                                 <StyledTableCell >{coupon.validityStartDate}</StyledTableCell>
                                 <StyledTableCell >{coupon.validityEndDate}</StyledTableCell>
-                                <StyledTableCell >{coupon.minimumOrderValue}</StyledTableCell>
-                                <StyledTableCell >{coupon.discountPercentage}</StyledTableCell>
-                                <StyledTableCell align="right">{coupon.active ? "Active" : "Deactive"}</StyledTableCell>
+                                <StyledTableCell >₹{coupon.minimumOrderValue}</StyledTableCell>
+                                <StyledTableCell >{coupon.discountPercentage}%</StyledTableCell>
+                                <StyledTableCell align="right">
+                                    <span className={`px-3 py-1 rounded-full text-xs font-semibold ${coupon.active ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}`}>
+                                        {coupon.active ? "Active" : "Deactivated"}
+                                    </span>
+                                </StyledTableCell>
                                 <StyledTableCell align="right">
                                     <IconButton onClick={() => handleDeleteCoupon(coupon.id)}>
                                         <DeleteOutlineIcon className='text-red-700 cursor-pointer' />
@@ -98,6 +110,11 @@ export default function CouponTable() {
                         ))}
                     </TableBody>
                 </Table>
+                {filteredCoupons?.length === 0 && (
+                    <div className='p-10 text-center text-gray-500 font-medium'>
+                        no data to show
+                    </div>
+                )}
             </TableContainer>
         </>
     );
