@@ -244,11 +244,13 @@ const UpdateProductForm = () => {
             <FormControl fullWidth>
               <InputLabel>Size</InputLabel>
               <Select {...formik.getFieldProps("sizes")} label="Size">
-                <MenuItem value="FREE">FREE</MenuItem>
+                <MenuItem value="FREE SIZE">FREE SIZE</MenuItem>
                 <MenuItem value="S">S</MenuItem>
                 <MenuItem value="M">M</MenuItem>
                 <MenuItem value="L">L</MenuItem>
                 <MenuItem value="XL">XL</MenuItem>
+                <MenuItem value="XXL">XXL</MenuItem>
+                <MenuItem value="XXXL">XXXL</MenuItem>
               </Select>
             </FormControl>
           </Grid>

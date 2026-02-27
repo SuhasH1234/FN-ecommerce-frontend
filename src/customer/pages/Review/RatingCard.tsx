@@ -19,7 +19,7 @@ const RatingCard = ({totalReview}:any) => {
 
                 <p className="opacity-60">{totalReview} Ratings</p>
             </div>
-            <Box>
+            {/* <Box>
                 <Grid
                     container
                     justifyContent="center"
@@ -145,7 +145,7 @@ const RatingCard = ({totalReview}:any) => {
                         <p className="opacity-50 p-2">19259</p>
                     </Grid>
                 </Grid>
-            </Box>
+            </Box> */}
 
 
         </div>

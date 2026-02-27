@@ -9,10 +9,12 @@ import Paper from "@mui/material/Paper";
 import { Button, IconButton, styled } from "@mui/material";
 import { useAppDispatch, useAppSelector } from "../../../Redux Toolkit/Store";
 import {
+  deleteProduct,
   fetchSellerProducts,
   updateProductStock,
 } from "../../../Redux Toolkit/Seller/sellerProductSlice";
 import EditIcon from "@mui/icons-material/Edit";
+import DeleteIcon from "@mui/icons-material/Delete";
 import { useNavigate } from "react-router-dom";
 
 const StyledTableCell = styled(TableCell)(({ theme }) => ({
@@ -52,6 +54,12 @@ export default function ProductTable() {
       dispatch(updateProductStock(id));
     };
 
+  const handleDeleteProduct = (productId: number) => {
+    if (window.confirm("Are you sure you want to delete this product?")) {
+      dispatch(deleteProduct(productId));
+    }
+  };
+
   return (
     <div className="w-full">
 
@@ -69,6 +77,7 @@ export default function ProductTable() {
                 <StyledTableCell align="right">Color</StyledTableCell>
                 <StyledTableCell align="right">Stock</StyledTableCell>
                 <StyledTableCell align="right">Update</StyledTableCell>
+                <StyledTableCell align="right">Delete</StyledTableCell>
               </TableRow>
             </TableHead>
 
@@ -117,11 +126,10 @@ export default function ProductTable() {
                       onClick={handleUpdateStock(item.id)}
                       size="small"
                       variant="contained"
-                      className={`!rounded-lg !text-xs ${
-                        item.in_stock
-                          ? "!bg-green-600 hover:!bg-green-700"
-                          : "!bg-red-500 hover:!bg-red-600"
-                      }`}
+                      className={`!rounded-lg !text-xs ${item.in_stock
+                        ? "!bg-green-600 hover:!bg-green-700"
+                        : "!bg-red-500 hover:!bg-red-600"
+                        }`}
                     >
                       {item.in_stock ? "In Stock" : "Out of Stock"}
                     </Button>
@@ -138,11 +146,26 @@ export default function ProductTable() {
                       <EditIcon className="text-blue-600" />
                     </IconButton>
                   </StyledTableCell>
+
+                  {/* Delete Button */}
+                  <StyledTableCell align="right">
+                    <IconButton
+                      onClick={() => item.id && handleDeleteProduct(item.id)}
+                      className="!bg-red-100 hover:!bg-red-200 !rounded-lg"
+                    >
+                      <DeleteIcon className="text-red-600" />
+                    </IconButton>
+                  </StyledTableCell>
                 </StyledTableRow>
               ))}
             </TableBody>
           </Table>
         </TableContainer>
+        {sellerProduct.products?.length === 0 && (
+          <div className="p-10 text-center text-gray-500 font-medium">
+            no data to show
+          </div>
+        )}
       </div>
     </div>
   );

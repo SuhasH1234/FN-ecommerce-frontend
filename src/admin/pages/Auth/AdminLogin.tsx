@@ -171,7 +171,7 @@ const AdminLoginForm = () => {
               onClick={() => navigate("/login")}
               className="text-sm text-green-600 font-semibold hover:text-green-700 transition"
             >
-              ← Back to CUstomer Login
+              ← Back to Customer Login
             </button>
           </div>
 

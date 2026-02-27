@@ -7,6 +7,7 @@ import { useNavigate } from "react-router-dom";
 import StorefrontIcon from "@mui/icons-material/Storefront";
 import { useAppSelector } from "../../../Redux Toolkit/Store";
 import DealSlider from "./Deals/Deals";
+import RecentlyAdded from "./RecentlyAdded/RecentlyAdded";
 
 const Home = () => {
   const { homePage } = useAppSelector((store) => store);
@@ -20,56 +21,33 @@ const Home = () => {
     <>
       {!homePage.loading ? (
         <div className="space-y-5 lg:space-y-10 relative bg-white">
-
           <Banner />
 
           {/* ================= DEALS SECTION ================= */}
           {homePage.homePageData?.deals && (
             <section className="pt-10">
-              <h1
-                className="
-                  text-center 
-                  text-2xl lg:text-5xl 
-                  font-extrabold 
-                  bg-gradient-to-r 
-                  from-green-600 via-emerald-600 to-teal-600 
-                  bg-clip-text 
-                  text-transparent 
-                  pb-6 lg:pb-10 
-                  tracking-wide 
-                  drop-shadow-lg 
-                  animate-pulse
-                "
-              >
-                Today's Deals
-              </h1>
+              <div className="text-center space-y-4">
+                <h1 className="text-5xl lg:text-7xl font-black text-gray-900 tracking-tighter uppercase">
+                  Trending <span className="text-green-600 italic">Deals</span>
+                </h1>
+                <p className="text-gray-400 font-medium tracking-widest uppercase text-sm">
+                  Dont miss out on our exclusive offers across categories - limited time only!
+                </p>
+                <div className="h-1 w-32 bg-green-600 mx-auto rounded-full"></div>
+              </div>
 
               <DealSlider />
+              <HomeCategory />
             </section>
           )}
 
           {/* ================= SHOP BY CATEGORY ================= */}
           {homePage.homePageData?.shopByCategories && (
-            <section className="flex flex-col justify-center items-center py-20 px-5 lg:px-20">
-              <h1 className="
-                  text-center 
-                  text-2xl lg:text-5xl 
-                  font-extrabold 
-                  bg-gradient-to-r 
-                  from-green-600 via-emerald-600 to-teal-600 
-                  bg-clip-text 
-                  text-transparent 
-                  pb-6 lg:pb-10 
-                  tracking-wide 
-                  drop-shadow-lg 
-                  animate-pulse
-                ">
-                SHOP BY CATEGORY
-              </h1>
-
-              <HomeCategory />
-            </section>
+            <section className="flex flex-col justify-center items-center py-20 px-5 lg:px-20"></section>
           )}
+
+          {/* ================= RECENTLY ADDED PRODUCTS ================= */}
+          {/* <RecentlyAdded /> */}
 
           {/* ================= SELLER SECTION ================= */}
           {/* <section className="lg:px-20 relative h-[200px] lg:h-[450px] object-cover">
@@ -110,7 +88,6 @@ const Home = () => {
 
             </div>
           </section> */}
-
         </div>
       ) : (
         <Backdrop open={true}>

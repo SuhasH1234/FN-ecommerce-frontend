@@ -1,71 +1,92 @@
-import React, { useEffect } from 'react'
-import { useAppDispatch, useAppSelector } from '../../../Redux Toolkit/Store';
-import { useParams } from 'react-router-dom';
-import { fetchProductById } from '../../../Redux Toolkit/Customer/ProductSlice';
-import { Divider, Rating } from '@mui/material';
-import ProductReviewCard from './ProductReviewCard';
-import { fetchReviewsByProductId } from '../../../Redux Toolkit/Customer/ReviewSlice';
-import RatingCard from './RatingCard';
+import React, { useEffect } from "react";
+import { useAppDispatch, useAppSelector } from "../../../Redux Toolkit/Store";
+import { useParams } from "react-router-dom";
+import { fetchProductById } from "../../../Redux Toolkit/Customer/ProductSlice";
+import ProductReviewCard from "./ProductReviewCard";
+import { fetchReviewsByProductId } from "../../../Redux Toolkit/Customer/ReviewSlice";
+import RatingCard from "./RatingCard";
 
 const Reviews = () => {
-    const dispatch = useAppDispatch();
-    const { products, review } = useAppSelector(store => store)
+  const dispatch = useAppDispatch();
+  const { products, review } = useAppSelector((store) => store);
+  const { productId } = useParams();
 
-    const { productId } = useParams()
+  useEffect(() => {
+    if (productId) {
+      dispatch(fetchProductById(Number(productId)));
+      dispatch(
+        fetchReviewsByProductId({ productId: Number(productId) })
+      );
+    }
+  }, [productId]);
 
-    useEffect(() => {
+  return (
+    <div className="min-h-screen bg-gray-50 py-10 px-4 lg:px-20">
 
-        if (productId) {
-            dispatch(fetchProductById(Number(productId)))
-            dispatch(fetchReviewsByProductId({ productId: Number(productId) }))
-        }
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
 
-    }, [productId])
+        {/* PRODUCT SUMMARY */}
+        <section className="bg-white rounded-2xl shadow-sm border border-gray-200 p-6 space-y-4">
+          <img
+            className="w-full rounded-xl"
+            src={products.product?.images[0]}
+            alt=""
+          />
 
-    return (
-        <div className='p-5 lg:p-20 flex flex-col lg:flex-row gap-20'>
-            <section className='w-full md:w-1/2 lg:w-[30%] space-y-2'>
-                <img className='w-full' src={
-                    products.product?.images[0]
-                } alt="" />
-                <div>
-                    <div>
-                        <p className='font-bold text-xl'> {products.product?.seller?.businessDetails.businessName}
+          <div>
+            <h2 className="font-bold text-lg">
+              {products.product?.seller?.businessDetails.businessName}
+            </h2>
+            <p className="text-gray-600 mt-1">
+              {products.product?.title}
+            </p>
 
-                        </p>
-                        <p className='text-lg text-gray-600'>{products.product?.title}</p>
-                    </div>
+            <div className="flex items-center gap-3 mt-4 text-lg">
+              <span className="font-semibold text-gray-900">
+                ₹{products.product?.sellingPrice}
+              </span>
+              <span className="line-through text-gray-400">
+                ₹{products.product?.mrpPrice}
+              </span>
+              <span className="text-green-600 font-semibold">
+                {products.product?.discountPercent}% off
+              </span>
+            </div>
+          </div>
+        </section>
 
-                    <div className='price flex items-center gap-3 mt-5 text-lg'>
-                        <span className='font-semibold text-gray-800' > ₹{products.product?.sellingPrice}</span>
-                        <span className='text thin-line-through text-gray-400 '>₹{products.product?.mrpPrice}</span>
-                        <span className='text-[#00927c] font-semibold'>{products.product?.discountPercent}% off</span>
-                    </div>
+        {/* REVIEWS */}
+        <section className="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-gray-200 p-8">
 
+          <h2 className="text-xl font-bold mb-6">
+            Reviews & Ratings
+          </h2>
+
+          <div className="bg-gray-50 rounded-xl p-6 mb-10">
+            <RatingCard totalReview={review.reviews.length} />
+          </div>
+
+          {review.reviews.length === 0 ? (
+            <div className="text-center py-16 text-gray-500">
+              No reviews yet
+            </div>
+          ) : (
+            <div className="space-y-6">
+              {review.reviews.map((item, i) => (
+                <div
+                  key={i}
+                  className="border border-gray-100 rounded-xl p-5 shadow-sm"
+                >
+                  <ProductReviewCard item={item} />
                 </div>
-            </section>
-            <section className="w-full md:w-1/2 lg:w-[70%]">
-                <h1 className="font-semibold text-lg pb-4">
-                    Review & Ratings
-                </h1>
+              ))}
+            </div>
+          )}
 
-               <RatingCard/>
-                <div className='mt-10'>
-                    <div className="space-y-5">
-                        {review.reviews.map((item, i) => (
-                            <div className='space-y-5'>
-                                <ProductReviewCard item={item} />
-                                {review.reviews.length - 1 !== i && <Divider />}
-                            </div>
-                        ))}
-                    </div>
-                </div>
+        </section>
+      </div>
+    </div>
+  );
+};
 
-
-
-            </section>
-        </div>
-    )
-}
-
-export default Reviews
+export default Reviews;

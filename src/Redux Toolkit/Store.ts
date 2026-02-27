@@ -25,6 +25,7 @@ import revenueChartSlice from "./Seller/revenueChartSlice";
 import CustomerSlice from "./Customer/Customer/CustomerSlice";
 import DealSlice from "./Admin/DealSlice";
 import AdminSlice from "./Admin/AdminSlice";
+import recentlyAddedSlice from "./Customer/RecentlyAddedSlice";
 
 const rootReducer = combineReducers({
   // customer
@@ -38,6 +39,7 @@ const rootReducer = combineReducers({
   wishlist: WishlistSlice,
   aiChatBot: AiChatBotSlice,
   homePage: CustomerSlice,
+  recentlyAdded: recentlyAddedSlice,
 
   // seller
   sellers: sellerSlice,
@@ -52,7 +54,7 @@ const rootReducer = combineReducers({
   adminCoupon: AdminCouponSlice,
   adminDeals: DealSlice,
   admin: AdminSlice,
-  deal:DealSlice
+  deal: DealSlice
 });
 
 const store = configureStore({

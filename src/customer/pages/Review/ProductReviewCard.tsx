@@ -25,7 +25,7 @@ const ProductReviewCard = ({ item }: ProductReviewCardProps) => {
           <Box>
             <Avatar
               className="text-white"
-              sx={{ width: 56, height: 56, bgcolor: "#9155FD" }}
+              sx={{ width: 28, height: 28, bgcolor: "#9155FD" }}
               alt={item.user.fullName}
               src=""
             >

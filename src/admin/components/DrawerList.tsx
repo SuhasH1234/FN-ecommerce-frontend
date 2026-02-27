@@ -12,10 +12,13 @@ import {
   AccountBox,
   Logout,
 } from "@mui/icons-material";
+import { useAppDispatch } from "../../Redux Toolkit/Store";
+import { performLogout } from "../../Redux Toolkit/Customer/AuthSlice";
 
 const AdminDrawerList = ({ toggleDrawer }: any) => {
   const navigate = useNavigate();
   const location = useLocation();
+  const dispatch = useAppDispatch();
 
   const menu = [
     { name: "Dashboard", path: "/admin", icon: <Dashboard /> },
@@ -27,7 +30,7 @@ const AdminDrawerList = ({ toggleDrawer }: any) => {
   ];
 
   const menu2 = [
-    { name: "Account", path: "/seller/account", icon: <AccountBox /> },
+    { name: "Account", path: "/account/orders", icon: <AccountBox /> },
     { name: "Logout", path: "/", icon: <Logout /> },
   ];
 
@@ -38,20 +41,22 @@ const AdminDrawerList = ({ toggleDrawer }: any) => {
       <div
         key={item.name}
         onClick={() => {
-          navigate(item.path);
+          if (item.name === "Logout") {
+            dispatch(performLogout());
+          } else {
+            navigate(item.path);
+          }
           if (toggleDrawer) toggleDrawer(false)();
         }}
         className={`flex items-center gap-3 px-4 py-3 rounded-xl cursor-pointer transition-all duration-200
-          ${
-            isActive
-              ? "bg-green-600 text-white shadow-md"
-              : "text-gray-700 hover:bg-green-100"
+          ${isActive
+            ? "bg-green-600 text-white shadow-md"
+            : "text-gray-700 hover:bg-green-100"
           }`}
       >
         <div
-          className={`${
-            isActive ? "text-white" : "text-green-600"
-          }`}
+          className={`${isActive ? "text-white" : "text-green-600"
+            }`}
         >
           {item.icon}
         </div>

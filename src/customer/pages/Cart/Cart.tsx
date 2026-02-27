@@ -1,9 +1,4 @@
-import {
-  Alert,
-  Button,
-  Snackbar,
-  TextField,
-} from "@mui/material";
+import { Alert, Button, IconButton, Snackbar, TextField } from "@mui/material";
 import React, { useEffect, useState } from "react";
 
 import LocalOfferIcon from "@mui/icons-material/LocalOffer";
@@ -48,7 +43,7 @@ const Cart = () => {
         code,
         orderValue: cart.cart?.totalSellingPrice || 100,
         jwt: localStorage.getItem("jwt") || "",
-      })
+      }),
     );
   };
   const handleCloseSnackbar = () => {
@@ -81,7 +76,7 @@ const Cart = () => {
                     <LocalOfferIcon
                       sx={{ color: teal[600], fontSize: "17px" }}
                     />
-                    <span>Apply Coupens</span>
+                    <span>Apply Coupons</span>
                   </div>
                 </div>
                 {!cart.cart?.couponCode ? (
@@ -98,7 +93,7 @@ const Cart = () => {
                       disabled={couponCode ? false : true}
                       size="small"
                     >
-                      Aplly
+                      Apply
                     </Button>
                   </div>
                 ) : (

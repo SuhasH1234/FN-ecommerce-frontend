@@ -24,12 +24,12 @@ import SearchProducts from '../customer/pages/Search/SearchProducts'
 
 const CustomerRoutes = () => {
   const dispatch = useAppDispatch()
-    const { cart, auth } = useAppSelector(store => store);
+  const { cart, auth } = useAppSelector(store => store);
 
-    useEffect(() => {
-        dispatch(fetchUserCart(localStorage.getItem("jwt") || ""))
-        dispatch(getWishlistByUserId())
-    }, [auth.jwt])
+  useEffect(() => {
+    dispatch(fetchUserCart(localStorage.getItem("jwt") || ""))
+    dispatch(getWishlistByUserId())
+  }, [auth.jwt])
   return (
     <>
       <Navbar />
@@ -41,12 +41,13 @@ const CustomerRoutes = () => {
         <Route path='/reviews/:productId' element={<Reviews />} />
         <Route path='/reviews/:productId/create' element={<WriteReviews />} />
         <Route path='/product-details/:categoryId/:name/:productId' element={<ProductDetails />} />
+        <Route path='/product-details/:productId' element={<ProductDetails />} />
         <Route path='/cart' element={<Cart />} />
         <Route path='/wishlist' element={<Wishlist />} />
         <Route path='/checkout/address' element={<Address />} />
         <Route path='/account/*' element={<Profile />} />
-        <Route path='/login' element={<Auth/>} />
-        <Route path='/payment-success/:orderId' element={<PaymentSuccessHandler/>} />
+        <Route path='/login' element={<Auth />} />
+        <Route path='/payment-success/:orderId' element={<PaymentSuccessHandler />} />
         <Route path='*' element={<NotFound />} />
       </Routes>
       <Footer />

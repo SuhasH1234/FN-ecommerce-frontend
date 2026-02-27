@@ -5,13 +5,13 @@ export const mainCategory = [
     level: 1,
     levelTwoCategory:[
         {
-            "name": "Topwere",
+            "name": "Topwear",
             "categoryId": "men_topwear",
             "parentCategoryId":"men",
             "level":2
         },
         {
-            "name": "Bottomwere",
+            "name": "Bottomwear",
             "categoryId": "men_bottomwear",
             "parentCategoryId":"men",
             "level":2
